@@ -4,17 +4,14 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { formatKm, formatPrice, site, whatsappLink } from '@/lib/site'
 import { absoluteUrl } from '@/lib/seo'
-import { getPublicVehicle, getVehicleSummaries } from '@/lib/vehicles'
+import { getPublicVehicle } from '@/lib/vehicles'
 import { JsonLd } from '@/components/json-ld'
+
+export const dynamic = 'force-dynamic'
 
 type Props = { params: Promise<{ slug: string }> }
 
 const getVehicle = getPublicVehicle
-
-export async function generateStaticParams() {
-  const vehicles = await getVehicleSummaries()
-  return vehicles.map((v) => ({ slug: v.slug }))
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const vehicle = await getVehicle((await params).slug)

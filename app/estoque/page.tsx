@@ -3,6 +3,8 @@ import { InventoryBrowser } from '@/components/inventory-browser'
 import { SectionHeading } from '@/components/section-heading'
 import { getVehicleSummaries } from '@/lib/vehicles'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Estoque de Seminovos',
   description:

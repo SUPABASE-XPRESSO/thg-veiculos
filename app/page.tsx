@@ -5,6 +5,8 @@ import { SellCta } from '@/components/home/sell-cta'
 import { Services } from '@/components/home/services'
 import { getVehicleSummaries } from '@/lib/vehicles'
 
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const vehicles = await getVehicleSummaries()
   const available = vehicles.filter((v) => v.status !== 'vendido')

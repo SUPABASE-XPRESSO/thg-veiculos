@@ -3,7 +3,7 @@ import { getPublishedPosts } from '@/lib/cms'
 import { absoluteUrl } from '@/lib/seo'
 import { getVehicleSummaries } from '@/lib/vehicles'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [vehicles, posts] = await Promise.all([getVehicleSummaries(), getPublishedPosts()])
