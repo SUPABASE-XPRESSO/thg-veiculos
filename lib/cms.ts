@@ -9,10 +9,3 @@ export async function getPublishedPosts() {
     .filter((p) => p.data.status === 'published')
     .sort((a, b) => String(b.data.date).localeCompare(String(a.data.date)))
 }
-
-export async function getPublicVehicles() {
-  const entries = await cms.getEntries('veiculos')
-  return entries
-    .filter((v) => v.data.status !== 'rascunho')
-    .sort((a, b) => Number(b.data.destaque) - Number(a.data.destaque))
-}

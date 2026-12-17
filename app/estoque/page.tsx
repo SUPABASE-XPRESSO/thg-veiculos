@@ -4,8 +4,11 @@ import { SectionHeading } from '@/components/section-heading'
 import { getVehicleSummaries } from '@/lib/vehicles'
 
 export const metadata: Metadata = {
-  title: 'Estoque',
-  description: 'Confira o estoque de seminovos da THG Veículos: SUVs, sedãs, hatches e picapes revisados.',
+  title: 'Estoque de Seminovos',
+  description:
+    'Confira o estoque de carros seminovos da THG Veículos em Jaraguá do Sul - SC: SUVs, sedãs, hatches e picapes revisados, com procedência e financiamento.',
+  alternates: { canonical: '/estoque' },
+  openGraph: { url: '/estoque', title: 'Estoque de Seminovos | THG Veículos' },
 }
 
 export default async function EstoquePage() {

@@ -5,8 +5,11 @@ import { SectionHeading } from '@/components/section-heading'
 import { getPublishedPosts } from '@/lib/cms'
 
 export const metadata: Metadata = {
-  title: 'Blog',
-  description: 'Dicas de manutenção, revisão e compra de seminovos da equipe THG Veículos.',
+  title: 'Blog: Dicas de Manutenção e Compra de Seminovos',
+  description:
+    'Dicas de manutenção, revisão, troca de óleo e compra de seminovos, com base nas recomendações das montadoras. Por THG Veículos, Jaraguá do Sul - SC.',
+  alternates: { canonical: '/blog' },
+  openGraph: { url: '/blog', title: 'Blog | THG Veículos' },
 }
 
 export default async function BlogPage() {

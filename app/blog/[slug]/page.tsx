@@ -6,6 +6,8 @@ import { Content } from 'v0-cms/react'
 import { formatDatePtBr } from '@/lib/format-date'
 import { cms, getPublishedPosts } from '@/lib/cms'
 import { site, whatsappLink } from '@/lib/site'
+import { absoluteUrl } from '@/lib/seo'
+import { JsonLd } from '@/components/json-ld'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -23,7 +25,20 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug)
   if (!post) return {}
-  return { title: post.title, description: post.data.description }
+  const url = `/blog/${post.slug}`
+  return {
+    title: post.title,
+    description: post.data.description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      url,
+      title: post.title,
+      description: post.data.description,
+      publishedTime: post.data.date ? String(post.data.date) : undefined,
+      images: post.data.image ? [{ url: post.data.image, alt: post.title }] : undefined,
+    },
+  }
 }
 
 export default async function PostPage({ params }: Props) {
@@ -32,6 +47,24 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10 md:py-14">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.data.description,
+          datePublished: post.data.date ? String(post.data.date) : undefined,
+          image: post.data.image ? absoluteUrl(post.data.image) : undefined,
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
+          inLanguage: 'pt-BR',
+          author: { '@type': 'Organization', name: site.name, url: absoluteUrl('/') },
+          publisher: {
+            '@type': 'Organization',
+            name: site.name,
+            logo: { '@type': 'ImageObject', url: absoluteUrl('/images/thg-logo.png') },
+          },
+        }}
+      />
       <Link href="/blog" className="flex items-center gap-2 self-start text-sm font-semibold hover:text-primary">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Voltar ao blog

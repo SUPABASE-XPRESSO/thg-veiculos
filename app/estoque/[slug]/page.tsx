@@ -2,36 +2,39 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { Content } from 'v0-cms/react'
-import { cms, getPublicVehicles } from '@/lib/cms'
 import { formatKm, formatPrice, site, whatsappLink } from '@/lib/site'
+import { absoluteUrl } from '@/lib/seo'
+import { getPublicVehicle, getVehicleSummaries } from '@/lib/vehicles'
+import { JsonLd } from '@/components/json-ld'
 
 type Props = { params: Promise<{ slug: string }> }
 
-async function getVehicle(slug: string) {
-  const vehicle = await cms.getEntry('veiculos', slug)
-  if (!vehicle || vehicle.data.status === 'rascunho') return null
-  return vehicle
-}
+const getVehicle = getPublicVehicle
 
 export async function generateStaticParams() {
-  const vehicles = await getPublicVehicles()
+  const vehicles = await getVehicleSummaries()
   return vehicles.map((v) => ({ slug: v.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const vehicle = await getVehicle((await params).slug)
   if (!vehicle) return {}
+  const v = vehicle
+  const url = `/estoque/${vehicle.slug}`
+  const title = `${v.title} ${v.ano} — ${formatPrice(v.preco)}`
+  const description = `${v.title} ${v.ano}, ${formatKm(v.km)}, câmbio ${v.cambio.toLowerCase()}, ${v.combustivel.toLowerCase()}, cor ${v.cor.toLowerCase()}. Seminovo com procedência na THG Veículos em Jaraguá do Sul - SC.`
   return {
-    title: `${vehicle.data.title} ${vehicle.data.ano}`,
-    description: `${vehicle.data.title}, ${vehicle.data.ano}, ${formatKm(vehicle.data.km)} — ${formatPrice(vehicle.data.preco)} na THG Veículos.`,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { url, title, description, images: v.imagem ? [{ url: v.imagem, alt: v.title }] : undefined },
   }
 }
 
 export default async function VehiclePage({ params }: Props) {
   const vehicle = await getVehicle((await params).slug)
   if (!vehicle) notFound()
-  const v = vehicle.data
+  const v = vehicle
   const sold = v.status === 'vendido'
 
   const specs = [
@@ -45,6 +48,30 @@ export default async function VehiclePage({ params }: Props) {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 md:py-14">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Car',
+          name: v.title,
+          brand: { '@type': 'Brand', name: v.marca },
+          vehicleModelDate: v.ano.split('/').pop(),
+          bodyType: v.categoria,
+          color: v.cor,
+          fuelType: v.combustivel,
+          vehicleTransmission: v.cambio,
+          mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' },
+          itemCondition: 'https://schema.org/UsedCondition',
+          image: v.imagem ? absoluteUrl(v.imagem) : undefined,
+          url: absoluteUrl(`/estoque/${vehicle.slug}`),
+          offers: {
+            '@type': 'Offer',
+            price: v.preco,
+            priceCurrency: 'BRL',
+            availability: sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+            seller: { '@id': `${absoluteUrl('/')}#dealer` },
+          },
+        }}
+      />
       <Link href="/estoque" className="flex items-center gap-2 self-start text-sm font-semibold hover:text-primary">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Voltar ao estoque
@@ -106,10 +133,10 @@ export default async function VehiclePage({ params }: Props) {
         </div>
       </div>
 
-      {vehicle.body.trim() && (
+      {v.descricao.trim() && (
         <section className="flex max-w-3xl flex-col gap-3 border-t pt-8">
           <h2 className="text-xl font-bold">Sobre o veículo</h2>
-          <Content markdown={vehicle.body} className="leading-relaxed text-muted-foreground [&_p]:mb-4" />
+          <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{v.descricao}</p>
         </section>
       )}
     </div>
