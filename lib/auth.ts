@@ -1,5 +1,7 @@
 import { APIError, betterAuth } from 'better-auth'
-import { pool } from '@/lib/db'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { db } from '@/lib/db'
+import * as schema from '@/lib/db/schema'
 
 export const ADMIN_EMAILS = ['veiculosthg@gmail.com']
 
@@ -7,8 +9,17 @@ export function isAdminEmail(email: string | null | undefined) {
   return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase())
 }
 
-export const auth = betterAuth({
-  database: pool,
+function createAuth() {
+  return betterAuth({
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: {
+      user: schema.user,
+      session: schema.session,
+      account: schema.account,
+      verification: schema.verification,
+    },
+  }),
   baseURL:
     process.env.BETTER_AUTH_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -48,6 +59,7 @@ export const auth = betterAuth({
       : []),
     ...(process.env.NODE_ENV === 'production'
       ? [
+          ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
           ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
           ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
             ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
@@ -71,4 +83,20 @@ export const auth = betterAuth({
         },
       }
     : {}),
+  })
+}
+
+let instance: ReturnType<typeof createAuth> | undefined
+
+// Created on first use: on Cloudflare Workers, env vars are only populated per request.
+export const auth = new Proxy({} as ReturnType<typeof createAuth>, {
+  get(_, prop) {
+    instance ??= createAuth()
+    const value = Reflect.get(instance, prop, instance)
+    return typeof value === 'function' ? value.bind(instance) : value
+  },
+  has(_, prop) {
+    instance ??= createAuth()
+    return prop in instance
+  },
 })

@@ -4,18 +4,12 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { Content } from 'v0-cms/react'
 import { formatDatePtBr } from '@/lib/format-date'
-import { cms, getPublishedPosts } from '@/lib/cms'
+import { getPost, getPublishedPosts } from '@/lib/cms'
 import { site, whatsappLink } from '@/lib/site'
 import { absoluteUrl } from '@/lib/seo'
 import { JsonLd } from '@/components/json-ld'
 
 type Props = { params: Promise<{ slug: string }> }
-
-async function getPost(slug: string) {
-  const post = await cms.getEntry('blog', slug)
-  if (!post || post.data.status !== 'published') return null
-  return post
-}
 
 export async function generateStaticParams() {
   const posts = await getPublishedPosts()
