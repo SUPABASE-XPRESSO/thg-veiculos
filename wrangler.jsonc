@@ -15,6 +15,6 @@
 "services": [
   {
     "binding": "WORKER_SELF_REFERENCE",
-    "service": "thg-veiculos"      ← falta um "s"
+    "service": "thg-veiculoss"  
   }
 ],
