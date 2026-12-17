@@ -67,8 +67,14 @@ export function LoginForm() {
             required
             minLength={8}
             autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
+            aria-describedby={mode === 'sign-up' ? 'password-hint' : undefined}
             className={inputClass}
           />
+          {mode === 'sign-up' && (
+            <p id="password-hint" className="text-xs text-muted-foreground">
+              Crie uma senha com no mínimo 8 caracteres.
+            </p>
+          )}
         </div>
         {error && (
           <p role="alert" className="text-sm text-primary">
