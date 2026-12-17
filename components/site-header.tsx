@@ -6,6 +6,7 @@ const links = [
   { href: '/estoque', label: 'Estoque' },
   { href: '/#servicos', label: 'Serviços' },
   { href: '/#venda', label: 'Venda seu carro' },
+  { href: '/blog', label: 'Blog' },
   { href: '/#contato', label: 'Contato' },
 ]
 

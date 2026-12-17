@@ -12,7 +12,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero count={available.length} />
+      <Hero />
       <FeaturedVehicles vehicles={featured} />
       <Services />
       <SellCta />

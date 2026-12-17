@@ -1,10 +1,10 @@
 export const site = {
   name: 'THG Veículos',
-  whatsapp: '5511999999999',
-  phoneDisplay: '(11) 99999-9999',
-  email: 'contato@thgveiculos.com.br',
-  address: 'Av. Exemplo, 1000 — Centro',
-  city: 'São Paulo — SP',
+  whatsapp: '5547996307166',
+  phoneDisplay: '(47) 99630-7166',
+  email: 'veiculosthg@gmail.com',
+  address: 'Jaraguá do Sul',
+  city: 'Santa Catarina — SC',
   hours: ['Seg a Sex: 9h às 18h', 'Sábado: 9h às 14h'],
   instagram: 'https://instagram.com/thgveiculos',
 }

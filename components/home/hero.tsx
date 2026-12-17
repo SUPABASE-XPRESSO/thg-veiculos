@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { site, whatsappLink } from '@/lib/site'
 
-export function Hero({ count }: { count: number }) {
+export function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
       <img
@@ -27,7 +27,7 @@ export function Hero({ count }: { count: number }) {
             href="/estoque"
             className="rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            {`Ver estoque (${count})`}
+            Ver estoque
           </Link>
           <a
             href={whatsappLink(`Olá, ${site.name}! Gostaria de atendimento.`)}

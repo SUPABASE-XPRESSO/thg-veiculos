@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { defineCollection, defineConfig, fields } from 'v0-cms/config'
+import { defaultSchema, defineCollection, defineConfig, fields } from 'v0-cms/config'
 
 export default defineConfig({
   collections: {
@@ -20,6 +20,10 @@ export default defineConfig({
         destaque: z.boolean().default(false),
         status: z.enum(['disponivel', 'reservado', 'vendido', 'rascunho']).default('disponivel'),
       }),
+    }),
+    blog: defineCollection({
+      label: 'Blog',
+      schema: defaultSchema,
     }),
   },
 })

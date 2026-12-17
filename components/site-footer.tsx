@@ -18,6 +18,7 @@ export function SiteFooter() {
             <Link href="/estoque" className="text-muted-foreground hover:text-foreground">Estoque</Link>
             <Link href="/#servicos" className="text-muted-foreground hover:text-foreground">Serviços</Link>
             <Link href="/#venda" className="text-muted-foreground hover:text-foreground">Venda seu carro</Link>
+            <Link href="/blog" className="text-muted-foreground hover:text-foreground">Blog</Link>
             <Link href="/#contato" className="text-muted-foreground hover:text-foreground">Contato</Link>
           </div>
           <div className="flex flex-col gap-2">
