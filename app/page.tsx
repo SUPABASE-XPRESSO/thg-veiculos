@@ -8,7 +8,7 @@ import { getVehicleSummaries } from '@/lib/vehicles'
 export default async function HomePage() {
   const vehicles = await getVehicleSummaries()
   const available = vehicles.filter((v) => v.status !== 'vendido')
-  const featured = (available.some((v) => v.destaque) ? available.filter((v) => v.destaque) : available).slice(0, 6)
+  const featured = (available.some((v) => v.destaque) ? available.filter((v) => v.destaque) : available).slice(0, 3)
 
   return (
     <>
