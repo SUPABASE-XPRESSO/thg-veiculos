@@ -5,6 +5,7 @@ import { getAdminSession } from '@/lib/admin'
 import { getAllVehiclesForAdmin } from '@/lib/vehicles'
 import { LoginForm } from '@/components/admin/login-form'
 import { SignOutButton } from '@/components/admin/sign-out-button'
+import { ChangePasswordForm } from '@/components/admin/change-password-form'
 import { VehicleRow } from '@/components/admin/vehicle-row'
 
 type Props = { searchParams: Promise<{ salvo?: string; removido?: string }> }
@@ -46,6 +47,8 @@ export default async function AdminPage({ searchParams }: Props) {
           <SignOutButton />
         </div>
       </div>
+
+      <ChangePasswordForm />
 
       {(params.salvo || params.removido) && (
         <p role="status" className="rounded-md border bg-card px-4 py-3 text-sm font-medium">
