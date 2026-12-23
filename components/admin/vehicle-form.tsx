@@ -4,6 +4,8 @@ import { useActionState, useState } from 'react'
 import Link from 'next/link'
 import type { FormState } from '@/app/admin/actions'
 import type { Vehicle } from '@/lib/db/schema'
+import type { VehiclePhoto } from '@/lib/vehicle-photos'
+import { VehiclePhotoManager } from '@/components/admin/vehicle-photo-manager'
 
 const CATEGORIAS = ['SUV', 'Sedã', 'Hatch', 'Picape']
 const CAMBIOS = ['Automático', 'Manual']
@@ -21,6 +23,7 @@ const inputClass =
 type Props = {
   action: (state: FormState, formData: FormData) => Promise<FormState>
   vehicle?: Vehicle
+  vehiclePhotos?: VehiclePhoto[]
 }
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
@@ -46,14 +49,14 @@ function Select({ name, options, defaultValue }: { name: string; options: readon
   )
 }
 
-export function VehicleForm({ action, vehicle }: Props) {
+export function VehicleForm({ action, vehicle, vehiclePhotos = [] }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined)
   const [preview, setPreview] = useState<string | null>(vehicle?.imagem || null)
 
   return (
     <form action={formAction} className="grid gap-8 lg:grid-cols-[2fr_3fr]">
       <div className="flex flex-col gap-3">
-        <span className="text-sm font-medium">Foto principal</span>
+        <span className="text-sm font-medium">Foto principal · 1 de até 8</span>
         <div className="overflow-hidden rounded-lg border bg-muted">
           {preview ? (
             <img src={preview} alt="Pré-visualização da foto" className="aspect-[4/3] w-full object-cover" />
@@ -80,7 +83,7 @@ export function VehicleForm({ action, vehicle }: Props) {
             if (file) setPreview(URL.createObjectURL(file))
           }}
         />
-        <p className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 4 MB.</p>
+        <p className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 4 MB. Você poderá adicionar até 7 fotos extras após salvar.</p>
       </div>
 
       <div className="flex flex-col gap-5">
@@ -192,6 +195,21 @@ export function VehicleForm({ action, vehicle }: Props) {
             Cancelar
           </Link>
         </div>
+      </div>
+
+      <div className="lg:col-span-2">
+        {vehicle ? (
+          <VehiclePhotoManager
+            vehicleId={vehicle.id}
+            photos={vehiclePhotos}
+            currentPhotoCount={(vehicle.imagem ? 1 : 0) + vehiclePhotos.length}
+          />
+        ) : (
+          <section id="fotos" className="flex flex-col gap-1 border-t pt-6" aria-labelledby="vehicle-photos-heading">
+            <h2 id="vehicle-photos-heading" className="text-lg font-semibold">Fotos adicionais</h2>
+            <p className="text-sm text-muted-foreground">Salve o veículo para adicionar até 7 fotos complementares.</p>
+          </section>
+        )}
       </div>
     </form>
   )
