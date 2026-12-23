@@ -34,9 +34,21 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Solicitação inválida.' }, { status: 400 })
   }
 
-  const employee = body.type === 'blob.generate-client-token' ? await getAuthorizedEmployee(request) : null
-  if (body.type === 'blob.generate-client-token' && !employee) {
-    return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
+  let employee: Awaited<ReturnType<typeof getEmployeeSession>> = null
+  if (body.type === 'blob.generate-client-token') {
+    try {
+      employee = await getAuthorizedEmployee(request)
+    } catch (error) {
+      console.error(
+        '[vehicle-image-upload] Falha ao validar sessão:',
+        error instanceof Error ? error.message : 'erro desconhecido',
+      )
+      return NextResponse.json({ error: 'Não foi possível validar a sessão.' }, { status: 500 })
+    }
+
+    if (!employee) {
+      return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
+    }
   }
 
   try {
@@ -58,7 +70,11 @@ export async function POST(request: Request) {
     })
 
     return NextResponse.json(result)
-  } catch {
+  } catch (error) {
+    console.error(
+      '[vehicle-image-upload] Falha ao processar token do Blob:',
+      error instanceof Error ? error.message : 'erro desconhecido',
+    )
     return NextResponse.json({ error: 'Não foi possível autorizar o envio da foto.' }, { status: 400 })
   }
 }
