@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { requireAdmin } from '@/lib/admin'
+import { requireEmployee } from '@/lib/admin'
 import { db } from '@/lib/db'
 import { vehicles } from '@/lib/db/schema'
 import { CAMBIOS, CATEGORIAS, COMBUSTIVEIS, STATUSES, getVehicleById } from '@/lib/vehicles'
@@ -102,7 +102,7 @@ function revalidateSite(slug?: string) {
 }
 
 export async function createVehicle(_prev: FormState, formData: FormData): Promise<FormState> {
-  await requireAdmin()
+  await requireEmployee()
   const parsed = parseVehicle(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Dados inválidos' }
 
@@ -117,7 +117,7 @@ export async function createVehicle(_prev: FormState, formData: FormData): Promi
 }
 
 export async function updateVehicle(id: number, _prev: FormState, formData: FormData): Promise<FormState> {
-  await requireAdmin()
+  await requireEmployee()
   const current = await getVehicleById(id)
   if (!current) return { error: 'Veículo não encontrado.' }
 
@@ -138,7 +138,7 @@ export async function updateVehicle(id: number, _prev: FormState, formData: Form
 }
 
 export async function deleteVehicle(id: number) {
-  await requireAdmin()
+  await requireEmployee()
   const current = await getVehicleById(id)
   if (!current) return
   await db.delete(vehicles).where(eq(vehicles.id, id))
@@ -148,7 +148,7 @@ export async function deleteVehicle(id: number) {
 }
 
 export async function setVehicleStatus(id: number, status: string) {
-  await requireAdmin()
+  await requireEmployee()
   const parsed = z.enum(STATUSES).safeParse(status)
   if (!parsed.success) return
   const [row] = await db

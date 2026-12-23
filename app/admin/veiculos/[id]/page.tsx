@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { getAdminSession } from '@/lib/admin'
+import { getEmployeeSession } from '@/lib/admin'
 import { getVehicleById } from '@/lib/vehicles'
 import { updateVehicle } from '@/app/admin/actions'
 import { VehicleForm } from '@/components/admin/vehicle-form'
@@ -7,7 +7,7 @@ import { VehicleForm } from '@/components/admin/vehicle-form'
 type Props = { params: Promise<{ id: string }> }
 
 export default async function EditVehiclePage({ params }: Props) {
-  if (!(await getAdminSession())) redirect('/admin')
+  if (!(await getEmployeeSession())) redirect('/admin')
   const id = Number((await params).id)
   if (!Number.isInteger(id)) notFound()
   const vehicle = await getVehicleById(id)

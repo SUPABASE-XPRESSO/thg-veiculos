@@ -1,7 +1,9 @@
 import { APIError, betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { admin } from 'better-auth/plugins'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
+import { staffAccessControl, staffRoles } from '@/lib/auth-roles'
 
 export const ADMIN_EMAILS = ['veiculosthg@gmail.com', 'vendas@thgveiculos.site']
 
@@ -40,14 +42,21 @@ function createAuth() {
     user: {
       create: {
         before: async (newUser) => {
-          if (!isAdminEmail(newUser.email)) {
-            throw new APIError('FORBIDDEN', { message: 'Cadastro não permitido.' })
+          if (isAdminEmail(newUser.email)) {
+            throw new APIError('FORBIDDEN', { message: 'Esta conta já possui acesso reservado.' })
           }
           return { data: newUser }
         },
       },
     },
   },
+  plugins: [
+    admin({
+      ac: staffAccessControl,
+      roles: staffRoles,
+      defaultRole: 'user',
+    }),
+  ],
   trustedOrigins: [
     ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
       .map((origin) => origin.trim())
