@@ -1,7 +1,5 @@
 import Link from 'next/link'
-import { headers } from 'next/headers'
-import { auth } from '@/lib/auth'
-import { getAdminSession } from '@/lib/admin'
+import { getStaffAccessState } from '@/lib/admin'
 import { getAllVehiclesForAdmin } from '@/lib/vehicles'
 import { LoginForm } from '@/components/admin/login-form'
 import { SignOutButton } from '@/components/admin/sign-out-button'
@@ -10,20 +8,38 @@ import { VehicleRow } from '@/components/admin/vehicle-row'
 type Props = { searchParams: Promise<{ salvo?: string; removido?: string }> }
 
 export default async function AdminPage({ searchParams }: Props) {
-  const session = await getAdminSession()
+  const access = await getStaffAccessState()
 
-  if (!session) {
-    const anySession = await auth.api.getSession({ headers: await headers() })
+  if (access.status === 'signed-out') {
     return (
       <div className="flex flex-col items-center gap-4 py-8">
-        {anySession && (
-          <p className="text-sm text-muted-foreground">Esta conta não tem permissão de administrador.</p>
-        )}
-        {anySession ? <SignOutButton /> : <LoginForm />}
+        <LoginForm />
       </div>
     )
   }
 
+  if (access.status === 'pending' || access.status === 'suspended') {
+    return (
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-5 rounded-lg border bg-card p-6 md:p-8">
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground uppercase">Acesso à equipe</p>
+          <h1 className="text-2xl font-bold">
+            {access.status === 'suspended' ? 'Acesso suspenso' : 'Aguardando liberação'}
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {access.status === 'suspended'
+              ? 'Esta conta está suspensa. Fale com um administrador da THG Veículos.'
+              : 'A conta foi criada sem permissões. Um administrador precisa aprovar seu acesso ao estoque.'}
+          </p>
+        </div>
+        <p className="text-sm text-muted-foreground">Conectado como {access.session.user.email}</p>
+        <SignOutButton />
+      </div>
+    )
+  }
+
+  const { session } = access
+  const isAdmin = access.status === 'admin'
   const [vehicles, params] = await Promise.all([getAllVehiclesForAdmin(), searchParams])
 
   return (
@@ -36,7 +52,23 @@ export default async function AdminPage({ searchParams }: Props) {
             {vehicles.length} veículos · conectado como {session.user.email}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && (
+            <>
+              <Link
+                href="/admin/funcionarios"
+                className="rounded-md border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted"
+              >
+                Gerenciar funcionários
+              </Link>
+              <Link
+                href="/admin/blog"
+                className="rounded-md border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted"
+              >
+                Gerenciar blog
+              </Link>
+            </>
+          )}
           <Link
             href="/admin/veiculos/novo"
             className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"

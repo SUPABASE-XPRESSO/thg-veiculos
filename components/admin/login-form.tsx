@@ -31,7 +31,7 @@ export function LoginForm() {
       setError(
         mode === 'sign-in'
           ? 'E-mail ou senha incorretos.'
-          : 'Não foi possível criar o acesso. Use o e-mail autorizado e uma senha com 8+ caracteres.',
+          : 'Não foi possível criar a conta. Verifique os dados e tente novamente.',
       )
       return
     }
@@ -45,7 +45,7 @@ export function LoginForm() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {mode === 'sign-in'
             ? 'Acesso restrito à equipe THG Veículos.'
-            : 'Primeiro acesso: use o e-mail autorizado da loja e escolha uma senha.'}
+            : 'Crie sua conta. Um administrador precisa liberar o acesso ao painel.'}
         </p>
       </div>
 

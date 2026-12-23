@@ -15,6 +15,10 @@ async function getAllPosts(): Promise<BlogPost[]> {
   return cmsData.blog as unknown as BlogPost[]
 }
 
+export async function getAllBlogEntries() {
+  return getAllPosts()
+}
+
 export async function getPost(slug: string) {
   const post = useLiveContent
     ? await cms.getEntry('blog', slug)
