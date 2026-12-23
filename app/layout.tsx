@@ -49,7 +49,6 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
   category: 'automotive',
-  generator: 'v0.app',
   icons: { icon: '/images/thg-logo.png', apple: '/images/thg-logo.png' },
 }
 
