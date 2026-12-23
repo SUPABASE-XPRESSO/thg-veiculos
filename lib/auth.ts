@@ -3,7 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { db } from '@/lib/db'
 import * as schema from '@/lib/db/schema'
 
-export const ADMIN_EMAILS = ['veiculosthg@gmail.com']
+export const ADMIN_EMAILS = ['veiculosthg@gmail.com', 'vendas@thgveiculos.site']
 
 export function isAdminEmail(email: string | null | undefined) {
   return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase())
