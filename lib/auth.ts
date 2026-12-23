@@ -44,6 +44,7 @@ function createAuth() {
     },
   },
   trustedOrigins: [
+    'https://www.thgveiculos.site',
     ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
       .map((origin) => origin.trim())
       .filter(Boolean) ?? []),
