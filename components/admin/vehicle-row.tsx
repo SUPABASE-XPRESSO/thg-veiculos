@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { deleteVehicle, setVehicleStatus } from '@/app/admin/actions'
 import type { Vehicle } from '@/lib/db/schema'
 import { formatKm, formatPrice } from '@/lib/site'
+import { getVehicleImages } from '@/lib/vehicle-images'
 
 const STATUS_OPTIONS = [
   ['disponivel', 'Disponível'],
@@ -21,7 +22,7 @@ export function VehicleRow({ vehicle }: { vehicle: Vehicle }) {
       className={`flex flex-col gap-4 rounded-lg border bg-card p-4 sm:flex-row sm:items-center ${pending ? 'opacity-60' : ''}`}
     >
       <img
-        src={vehicle.imagem || '/placeholder.svg'}
+        src={getVehicleImages(vehicle.imagem)[0] || '/placeholder.svg'}
         alt=""
         className="aspect-[4/3] w-full rounded-md bg-muted object-cover sm:w-32"
       />

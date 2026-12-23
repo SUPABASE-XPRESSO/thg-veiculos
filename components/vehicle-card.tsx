@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { formatKm, formatPrice } from '@/lib/site'
 import type { VehicleSummary } from '@/lib/vehicles'
+import { getVehicleImages } from '@/lib/vehicle-images'
 
 const statusLabel: Record<string, string> = {
   reservado: 'Reservado',
@@ -13,7 +14,7 @@ export function VehicleCard({ vehicle }: { vehicle: VehicleSummary }) {
     <article className="group relative flex flex-col overflow-hidden rounded-lg border bg-card transition-shadow hover:shadow-md">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <img
-          src={vehicle.imagem || '/placeholder.svg'}
+          src={getVehicleImages(vehicle.imagem)[0] || '/placeholder.svg'}
           alt={vehicle.title}
           className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
