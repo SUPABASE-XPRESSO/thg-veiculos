@@ -2,6 +2,7 @@ import { del } from '@vercel/blob'
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { NextResponse } from 'next/server'
 import { getEmployeeSession } from '@/lib/admin'
+import { auth } from '@/lib/auth'
 import {
   isVehicleImageUrl,
   MAX_VEHICLE_IMAGE_SIZE_BYTES,
@@ -15,7 +16,9 @@ async function getAuthorizedEmployee(request: Request) {
   if (!origin) return null
 
   try {
-    if (new URL(origin).origin !== new URL(request.url).origin) return null
+    const normalizedOrigin = new URL(origin).origin
+    const trustedOrigins = (await auth.$context).trustedOrigins
+    if (!trustedOrigins.includes(normalizedOrigin)) return null
   } catch {
     return null
   }
