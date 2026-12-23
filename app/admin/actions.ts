@@ -9,6 +9,7 @@ import { requireAdmin } from '@/lib/admin'
 import { db } from '@/lib/db'
 import { vehicles } from '@/lib/db/schema'
 import { CAMBIOS, CATEGORIAS, COMBUSTIVEIS, STATUSES, getVehicleById } from '@/lib/vehicles'
+import { getVehiclePhotos } from '@/lib/vehicle-photos'
 
 export type FormState = { error?: string } | undefined
 
@@ -111,9 +112,13 @@ export async function createVehicle(_prev: FormState, formData: FormData): Promi
   if (!image) return { error: 'Envie uma foto do veículo.' }
 
   const slug = await uniqueSlug(slugify(`${parsed.data.title} ${parsed.data.ano.split('/').pop()}`))
-  await db.insert(vehicles).values({ ...parsed.data, slug, imagem: image })
+  const [created] = await db
+    .insert(vehicles)
+    .values({ ...parsed.data, slug, imagem: image })
+    .returning({ id: vehicles.id })
+  if (!created) return { error: 'Não foi possível salvar o veículo.' }
   revalidateSite(slug)
-  redirect('/admin?salvo=1')
+  redirect(`/admin/veiculos/${created.id}#fotos`)
 }
 
 export async function updateVehicle(id: number, _prev: FormState, formData: FormData): Promise<FormState> {
@@ -141,8 +146,14 @@ export async function deleteVehicle(id: number) {
   await requireAdmin()
   const current = await getVehicleById(id)
   if (!current) return
+  const galleryPhotos = await getVehiclePhotos(current.slug)
   await db.delete(vehicles).where(eq(vehicles.id, id))
   if (current.imagem) await removeBlobImage(current.imagem)
+  await Promise.all(
+    galleryPhotos.map(({ pathname }) =>
+      del(pathname).catch((err) => console.error('Erro ao remover foto adicional:', err)),
+    ),
+  )
   revalidateSite(current.slug)
   redirect('/admin?removido=1')
 }

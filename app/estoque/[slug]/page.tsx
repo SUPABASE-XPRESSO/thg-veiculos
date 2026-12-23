@@ -5,6 +5,8 @@ import { ArrowLeft } from 'lucide-react'
 import { formatKm, formatPrice, site, whatsappLink } from '@/lib/site'
 import { absoluteUrl } from '@/lib/seo'
 import { getPublicVehicle } from '@/lib/vehicles'
+import { getVehiclePhotos } from '@/lib/vehicle-photos'
+import { VehicleGallery } from '@/components/vehicle-gallery'
 import { JsonLd } from '@/components/json-ld'
 
 export const dynamic = 'force-dynamic'
@@ -32,6 +34,7 @@ export default async function VehiclePage({ params }: Props) {
   const vehicle = await getVehicle((await params).slug)
   if (!vehicle) notFound()
   const v = vehicle
+  const vehiclePhotos = await getVehiclePhotos(v.slug)
   const sold = v.status === 'vendido'
 
   const specs = [
@@ -58,7 +61,9 @@ export default async function VehiclePage({ params }: Props) {
           vehicleTransmission: v.cambio,
           mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' },
           itemCondition: 'https://schema.org/UsedCondition',
-          image: v.imagem ? absoluteUrl(v.imagem) : undefined,
+          image: v.imagem
+            ? [absoluteUrl(v.imagem), ...vehiclePhotos.map((photo) => absoluteUrl(photo.url))]
+            : undefined,
           url: absoluteUrl(`/estoque/${vehicle.slug}`),
           offers: {
             '@type': 'Offer',
@@ -75,9 +80,7 @@ export default async function VehiclePage({ params }: Props) {
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
-        <div className="overflow-hidden rounded-lg border bg-muted">
-          <img src={v.imagem || '/placeholder.svg'} alt={v.title} className="aspect-[4/3] size-full object-cover" />
-        </div>
+        <VehicleGallery title={v.title} coverImage={v.imagem} photos={vehiclePhotos} />
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
