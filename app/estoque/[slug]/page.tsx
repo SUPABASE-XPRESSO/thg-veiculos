@@ -6,6 +6,8 @@ import { formatKm, formatPrice, site, whatsappLink } from '@/lib/site'
 import { absoluteUrl } from '@/lib/seo'
 import { getPublicVehicle } from '@/lib/vehicles'
 import { JsonLd } from '@/components/json-ld'
+import { VehicleGallery } from '@/components/vehicle-gallery'
+import { getVehicleImages } from '@/lib/vehicle-images'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,11 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/estoque/${vehicle.slug}`
   const title = `${v.title} ${v.ano} — ${formatPrice(v.preco)}`
   const description = `${v.title} ${v.ano}, ${formatKm(v.km)}, câmbio ${v.cambio.toLowerCase()}, ${v.combustivel.toLowerCase()}, cor ${v.cor.toLowerCase()}. Seminovo com procedência na THG Veículos em Jaraguá do Sul - SC.`
+  const images = getVehicleImages(v.imagem)
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { url, title, description, images: v.imagem ? [{ url: v.imagem, alt: v.title }] : undefined },
+    openGraph: { url, title, description, images: images.map((image) => ({ url: image, alt: v.title })) },
   }
 }
 
@@ -32,6 +35,7 @@ export default async function VehiclePage({ params }: Props) {
   const vehicle = await getVehicle((await params).slug)
   if (!vehicle) notFound()
   const v = vehicle
+  const images = getVehicleImages(v.imagem)
   const sold = v.status === 'vendido'
 
   const specs = [
@@ -58,7 +62,7 @@ export default async function VehiclePage({ params }: Props) {
           vehicleTransmission: v.cambio,
           mileageFromOdometer: { '@type': 'QuantitativeValue', value: v.km, unitCode: 'KMT' },
           itemCondition: 'https://schema.org/UsedCondition',
-          image: v.imagem ? absoluteUrl(v.imagem) : undefined,
+          image: images.map(absoluteUrl),
           url: absoluteUrl(`/estoque/${vehicle.slug}`),
           offers: {
             '@type': 'Offer',
@@ -75,9 +79,7 @@ export default async function VehiclePage({ params }: Props) {
       </Link>
 
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
-        <div className="overflow-hidden rounded-lg border bg-muted">
-          <img src={v.imagem || '/placeholder.svg'} alt={v.title} className="aspect-[4/3] size-full object-cover" />
-        </div>
+        <VehicleGallery images={images} title={v.title} />
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">

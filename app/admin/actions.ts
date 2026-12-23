@@ -1,6 +1,6 @@
 'use server'
 
-import { del, put } from '@vercel/blob'
+import { del } from '@vercel/blob'
 import { eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -9,11 +9,13 @@ import { requireEmployee } from '@/lib/admin'
 import { db } from '@/lib/db'
 import { vehicles } from '@/lib/db/schema'
 import { CAMBIOS, CATEGORIAS, COMBUSTIVEIS, STATUSES, getVehicleById } from '@/lib/vehicles'
+import {
+  getVehicleImages,
+  isVehicleImageUrl,
+  MAX_VEHICLE_IMAGES,
+} from '@/lib/vehicle-images'
 
 export type FormState = { error?: string } | undefined
-
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 const vehicleSchema = z.object({
   title: z.string().trim().min(2, 'Informe o nome do veículo').max(120),
@@ -64,22 +66,29 @@ function parseVehicle(formData: FormData) {
   })
 }
 
-async function uploadImage(file: FormDataEntryValue | null): Promise<string | null | { error: string }> {
-  if (!(file instanceof File) || file.size === 0) return null
-  if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
-    return { error: 'A foto deve ser JPG, PNG ou WebP com até 4 MB.' }
+function parseImageUrls(formData: FormData): string[] | null {
+  const value = formData.get('imageUrls')
+  if (typeof value !== 'string') return null
+
+  try {
+    const images: unknown = JSON.parse(value)
+    if (
+      !Array.isArray(images) ||
+      images.length < 1 ||
+      images.length > MAX_VEHICLE_IMAGES ||
+      !images.every((image) => typeof image === 'string' && isVehicleImageUrl(image)) ||
+      new Set(images).size !== images.length
+    ) {
+      return null
+    }
+    return images as string[]
+  } catch {
+    return null
   }
-  const ext = file.type.split('/')[1]
-  const blob = await put(`veiculos/foto.${ext}`, file, {
-    access: 'public',
-    contentType: file.type,
-    addRandomSuffix: true,
-  })
-  return blob.url
 }
 
 async function removeBlobImage(url: string) {
-  if (url.includes('.blob.vercel-storage.com')) {
+  if (isVehicleImageUrl(url)) {
     await del(url).catch((err) => console.error('Erro ao remover foto antiga:', err))
   }
 }
@@ -106,12 +115,11 @@ export async function createVehicle(_prev: FormState, formData: FormData): Promi
   const parsed = parseVehicle(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Dados inválidos' }
 
-  const image = await uploadImage(formData.get('foto'))
-  if (image && typeof image === 'object') return image
-  if (!image) return { error: 'Envie uma foto do veículo.' }
+  const imageUrls = parseImageUrls(formData)
+  if (!imageUrls) return { error: 'Adicione de 1 a 8 fotos JPG, PNG ou WebP de até 4 MB cada.' }
 
   const slug = await uniqueSlug(slugify(`${parsed.data.title} ${parsed.data.ano.split('/').pop()}`))
-  await db.insert(vehicles).values({ ...parsed.data, slug, imagem: image })
+  await db.insert(vehicles).values({ ...parsed.data, slug, imagem: JSON.stringify(imageUrls) })
   revalidateSite(slug)
   redirect('/admin?salvo=1')
 }
@@ -124,15 +132,16 @@ export async function updateVehicle(id: number, _prev: FormState, formData: Form
   const parsed = parseVehicle(formData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Dados inválidos' }
 
-  const image = await uploadImage(formData.get('foto'))
-  if (image && typeof image === 'object') return image
+  const imageUrls = parseImageUrls(formData)
+  if (!imageUrls) return { error: 'Mantenha de 1 a 8 fotos JPG, PNG ou WebP de até 4 MB cada.' }
 
   await db
     .update(vehicles)
-    .set({ ...parsed.data, ...(image ? { imagem: image } : {}), updatedAt: new Date() })
+    .set({ ...parsed.data, imagem: JSON.stringify(imageUrls), updatedAt: new Date() })
     .where(eq(vehicles.id, id))
 
-  if (image && current.imagem) await removeBlobImage(current.imagem)
+  const removedImages = getVehicleImages(current.imagem).filter((url) => !imageUrls.includes(url))
+  await Promise.all(removedImages.map(removeBlobImage))
   revalidateSite(current.slug)
   redirect('/admin?salvo=1')
 }
@@ -142,7 +151,7 @@ export async function deleteVehicle(id: number) {
   const current = await getVehicleById(id)
   if (!current) return
   await db.delete(vehicles).where(eq(vehicles.id, id))
-  if (current.imagem) await removeBlobImage(current.imagem)
+  await Promise.all(getVehicleImages(current.imagem).map(removeBlobImage))
   revalidateSite(current.slug)
   redirect('/admin?removido=1')
 }
