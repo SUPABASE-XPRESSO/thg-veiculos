@@ -4,6 +4,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://www.thgveiculos.site",
+    "BETTER_AUTH_IP_ADDRESS_HEADERS": "cf-connecting-ip"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

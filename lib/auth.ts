@@ -10,6 +10,11 @@ export function isAdminEmail(email: string | null | undefined) {
 }
 
 function createAuth() {
+  const ipAddressHeaders =
+    process.env.BETTER_AUTH_IP_ADDRESS_HEADERS?.split(',')
+      .map((header) => header.trim())
+      .filter(Boolean) ?? ['x-forwarded-for']
+
   return betterAuth({
   database: drizzleAdapter(db, {
     provider: 'pg',
@@ -60,6 +65,7 @@ function createAuth() {
     ...(process.env.NODE_ENV === 'production'
       ? [
           'https://thgveiculos.site',
+          'https://www.thgveiculos.site',
           ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
           ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
           ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -72,18 +78,21 @@ function createAuth() {
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
   },
-  ...(process.env.NODE_ENV === 'development'
-    ? {
-        advanced: {
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders,
+    },
+    ...(process.env.NODE_ENV === 'development'
+      ? {
           // Required by the cross-site v0 preview iframe. Without these
           // attributes, login succeeds but the next request appears signed out.
           defaultCookieAttributes: {
             sameSite: 'none' as const,
             secure: true,
           },
-        },
-      }
-    : {}),
+        }
+      : {}),
+  },
   })
 }
 
