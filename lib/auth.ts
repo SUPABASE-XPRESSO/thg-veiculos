@@ -50,7 +50,7 @@ function createAuth() {
     ...(process.env.NODE_ENV === 'development'
       ? [
           'http://localhost:3000',
-          'https://site-para-thg-veiculos-b25960791b8bb359.v0.build',
+          'https://site-para-thg-veiculos-site-b25960791b8bb359.v0.build',
           ...(process.env.V0_RUNTIME_URL ? [process.env.V0_RUNTIME_URL] : []),
           ...(process.env.V0_DEV_APP_URL ? [process.env.V0_DEV_APP_URL] : []),
           ...(process.env.V0_BUILD_URL ? [process.env.V0_BUILD_URL] : []),
